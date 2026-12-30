@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { ManagedAccount, ManagedProfileAccess, ManagedStaffMember } from "@/lib/management/workspace";
+import { formatDate } from "@/lib/format-date";
 
 type Props = {
   canInviteManagers: boolean;
@@ -245,7 +246,7 @@ export function ManagementActions({ canInviteManagers, accounts, staff, profileA
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                   <div><dt className="text-black/55">{t("roleLabel")}</dt><dd className="mt-1 font-medium text-black">{t(member.role === "manager" ? "managerRole" : "staffRole")}</dd></div>
-                  <div><dt className="text-black/55">{t("lastSignIn")}</dt><dd className="mt-1 font-medium text-black">{member.lastSignInAt ? new Date(member.lastSignInAt).toLocaleDateString(locale === "fr" ? "fr-FR" : "en") : t("neverSignedIn")}</dd></div>
+                  <div><dt className="text-black/55">{t("lastSignIn")}</dt><dd className="mt-1 font-medium text-black">{member.lastSignInAt ? formatDate(member.lastSignInAt, locale) : t("neverSignedIn")}</dd></div>
                   {member.role === "staff" && <div><dt className="text-black/55">{t("assignedProfiles")}</dt><dd className="mt-1 font-medium text-black">{member.assignedProfileCount}</dd></div>}
                 </dl>
                 {!member.isSuperAdmin && (member.role === "staff" || canInviteManagers) && (

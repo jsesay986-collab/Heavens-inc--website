@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getSupabasePublicKey } from "@/lib/supabase/env";
 
 const schema = z.object({
   accountType: z.enum(["buyer", "provider"]),
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_fields" }, { status: 400 });
   }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const anonKey = getSupabasePublicKey();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!url || !anonKey || !serviceKey || (process.env.NODE_ENV === "production" && !siteUrl)) {

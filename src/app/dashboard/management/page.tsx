@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ManagementActions } from "@/components/management-actions";
 import { requireCompanyManager } from "@/lib/management/access";
 import { loadManagementWorkspace } from "@/lib/management/workspace";
+import { formatDate } from "@/lib/format-date";
 
 export default async function ManagementDashboard() {
   const access = await requireCompanyManager();
@@ -28,7 +29,6 @@ export default async function ManagementDashboard() {
   }
 
   const { accounts, staff, invitations, profileAccess, metrics } = result.data;
-  const dateFormatter = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en", { dateStyle: "medium", timeStyle: "short" });
   const roleLabel = (role: string) => role === "manager" ? t("managerRole") : t("staffRole");
   const profileRoleLabel = (roles: string[]) => roles.map((role) => {
     if (role === "client") return t("clientRole");
@@ -36,7 +36,7 @@ export default async function ManagementDashboard() {
     if (role === "admin" || role === "super_admin") return t("superAdminRole");
     return role;
   }).join(", ") || t("roleNotAssigned");
-  const lastSeenLabel = (value: string | null) => value ? dateFormatter.format(new Date(value)) : t("neverSignedIn");
+  const lastSeenLabel = (value: string | null) => value ? formatDate(value, locale, true) : t("neverSignedIn");
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 pb-16 pt-28 lg:px-8">
@@ -83,7 +83,7 @@ export default async function ManagementDashboard() {
                   <p className="break-words font-semibold text-black">{invitation.email}</p>
                   <p className="mt-1 text-sm text-black/70">{roleLabel(invitation.role)}</p>
                 </div>
-                <p className="text-sm text-black/65">{t("expiresOn", { date: dateFormatter.format(new Date(invitation.expiresAt)) })}</p>
+                <p className="text-sm text-black/65">{t("expiresOn", { date: formatDate(invitation.expiresAt, locale, true) })}</p>
               </li>
             ))}
           </ul>
@@ -114,7 +114,7 @@ export default async function ManagementDashboard() {
                   <div><dt className="text-xs font-semibold uppercase tracking-wide text-black/55">{t("location")}</dt><dd className="mt-1 text-sm text-black">{account.location || t("notProvided")}</dd></div>
                   <div><dt className="text-xs font-semibold uppercase tracking-wide text-black/55">{t("lastSignIn")}</dt><dd className="mt-1 text-sm text-black">{lastSeenLabel(account.lastSignInAt)}</dd></div>
                   {account.phone && <div><dt className="text-xs font-semibold uppercase tracking-wide text-black/55">{t("phone")}</dt><dd className="mt-1 break-words text-sm text-black">{account.phone}</dd></div>}
-                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-black/55">{t("registered")}</dt><dd className="mt-1 text-sm text-black">{dateFormatter.format(new Date(account.createdAt))}</dd></div>
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-black/55">{t("registered")}</dt><dd className="mt-1 text-sm text-black">{formatDate(account.createdAt, locale)}</dd></div>
                 </dl>
               </li>
             ))}

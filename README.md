@@ -43,7 +43,7 @@ The separate marketplace draft requires review and must not be applied. The vers
 - Signup persists account profiles and client/professional roles using the versioned foundation migration. Provider profiles begin in draft review status.
 - `/dashboard` routes accounts by server-side role lookup; super-admin assignments remain separate from public signup.
 - The admin workspace lists confirmed accounts only after their first sign-in and shows their current Auth email and saved profile.
-- Runtime account actions require `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, the Supabase Auth redirect allow-list, enabled email confirmation and production SMTP. The live email settings still need verification.
+- Runtime account actions require `NEXT_PUBLIC_SUPABASE_URL`, either `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, the Supabase Auth redirect allow-list, enabled email confirmation and production SMTP. The live email settings still need verification.
 
 ## Public site design review
 - Public job and professional listings read only from the `published_jobs`, `professional_directory`, and `published_portfolios` views in the reviewed migration. Public views intentionally omit client identity and professional contact fields.

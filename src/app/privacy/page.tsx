@@ -1,0 +1,2 @@
+import { PageHeading } from "@/components/page-heading";
+export default function PrivacyPage(){return <><PageHeading eyebrow="Legal" title="Privacy policy"/><section className="mx-auto max-w-3xl px-5 py-20"><p>Draft demonstration policy. This site collects inquiry information submitted through the contact form and uses it to respond to and administer inquiries. Approved legal text and retention periods must be supplied before publication.</p></section></>}

@@ -1,0 +1,2 @@
+import { requireRole } from "@/lib/auth/require-role";
+export default async function BuyerDashboard(){await requireRole("client");return <section className="mx-auto max-w-[1440px] px-5 pb-20 pt-36 lg:px-10"><h1 className="text-4xl font-semibold">Buyer dashboard</h1><div className="mt-8 grid gap-4 md:grid-cols-2"><div className="border bg-white p-6">Requirements</div><div className="border bg-white p-6">Quotes</div><div className="border bg-white p-6">Messages</div><div className="border bg-white p-6">Saved providers</div></div></section>}

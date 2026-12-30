@@ -1,0 +1,1 @@
+export default function NewRequirementPage(){return <section className="mx-auto max-w-2xl px-5 pb-20 pt-36"><h1 className="text-4xl font-semibold">Post Requirement</h1><p className="mt-5 leading-7 text-[#687188]">Requirement publishing is the next build step and is not enabled yet.</p></section>}

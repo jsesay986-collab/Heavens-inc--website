@@ -1,0 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
+import Link from "next/link";
+const projects=[{title:"Demonstration villa",slug:"demonstration-villa",category:"Demonstration",status:"Concept"}];
+export default function ProjectsPage(){return <><PageHeading eyebrow="Portfolio" title="Projects" description="Published project information appears here. Any demonstration work is explicitly labelled."/><section className="mx-auto max-w-[1440px] px-5 py-20 lg:px-10"><div className="grid gap-6 md:grid-cols-3">{projects.map(p=><Link href={`/projects/${p.slug}`} key={p.slug} className="border border-[#171717]/20 p-8"><p className="text-xs uppercase tracking-[0.16em] text-[#77736d]">{p.category} · {p.status}</p><h2 className="mt-5 font-serif text-4xl">{p.title}</h2><p className="mt-4 text-sm text-[#77736d]">Demonstration content — not a completed project.</p></Link>)}</div></section></>}

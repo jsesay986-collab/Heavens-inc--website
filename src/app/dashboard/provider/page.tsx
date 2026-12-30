@@ -1,0 +1,2 @@
+import { requireRole } from "@/lib/auth/require-role";
+export default async function ProviderDashboard(){await requireRole("provider");return <section className="mx-auto max-w-[1440px] px-5 pb-20 pt-36 lg:px-10"><h1 className="text-4xl font-semibold">Provider dashboard</h1><div className="mt-8 grid gap-4 md:grid-cols-2"><div className="border bg-white p-6">Profile</div><div className="border bg-white p-6">Portfolio</div><div className="border bg-white p-6">Verification status</div><div className="border bg-white p-6">Available projects and quotes</div></div></section>}

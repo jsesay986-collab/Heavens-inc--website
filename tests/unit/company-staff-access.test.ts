@@ -49,6 +49,10 @@ const callbackRoute = readFileSync(
   new URL("../../src/app/auth/callback/route.ts", import.meta.url),
   "utf8",
 );
+const companyAccess = readFileSync(
+  new URL("../../src/lib/management/access.ts", import.meta.url),
+  "utf8",
+);
 
 describe("company staff access boundaries", () => {
   it("keeps staff and access grants private and read-only to authenticated users", () => {
@@ -116,5 +120,10 @@ describe("company staff access boundaries", () => {
     expect(resetPasswordRoute).toMatch(/resetPasswordForEmail/);
     expect(callbackRoute).toMatch(/searchParams\.get\("next"\) === "update-password"/);
     expect(callbackRoute).toMatch(/exchangeCodeForSession\(code\)/);
+  });
+
+  it("treats a missing company login session as unauthenticated", () => {
+    expect(companyAccess).toMatch(/authError\.name === "AuthSessionMissingError"/);
+    expect(companyAccess).toMatch(/access\.status === "unauthenticated"\) redirect\("\/login"\)/);
   });
 });

@@ -18,6 +18,7 @@ export async function getCompanyAccess(): Promise<CompanyAccessResult> {
 
   const { data: { user }, error: authError } = await sessionClient.auth.getUser();
   if (authError) {
+    if (authError.name === "AuthSessionMissingError") return { status: "unauthenticated" };
     console.error("Could not verify company account access.", authError);
     return { status: "error", error: authError };
   }

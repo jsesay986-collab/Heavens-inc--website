@@ -2,6 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isConfirmedSignedInUser } from "@/lib/admin/auth-filter";
+import { isAccountSuspended } from "@/lib/auth/account-status";
+import { isMissingStaffManagementSchemaError } from "@/lib/management/schema-status";
 
 export type ManagedAccount = {
   id: string;
@@ -17,6 +19,7 @@ export type ManagedAccount = {
   roles: string[];
   emailConfirmed: boolean;
   hasSignedIn: boolean;
+  suspended: boolean;
   lastSignInAt: string | null;
   createdAt: string;
 };
@@ -49,6 +52,7 @@ export type ManagedProfileAccess = {
 export type ManagementWorkspace = {
   accounts: ManagedAccount[];
   staff: ManagedStaffMember[];
+  staffManagementReady: boolean;
   invitations: ManagedInvitation[];
   profileAccess: ManagedProfileAccess[];
   metrics: {
@@ -88,11 +92,16 @@ export async function loadManagementWorkspace(admin: SupabaseClient): Promise<Ma
     profilesResult.error ??
     roleAssignmentsResult.error ??
     superAdminsResult.error ??
-    statusResult.error ??
-    staffResult.error ??
-    invitationsResult.error ??
-    accessGrantsResult.error;
+    statusResult.error;
   if (queryError) return { status: "error", error: queryError };
+  const staffManagementErrors = [staffResult.error, invitationsResult.error, accessGrantsResult.error].filter(Boolean);
+  const staffManagementReady = staffManagementErrors.length === 0;
+  if (
+    !staffManagementReady &&
+    !staffManagementErrors.every((error) => isMissingStaffManagementSchemaError(error))
+  ) {
+    return { status: "error", error: staffManagementErrors[0] };
+  }
 
   const authUsersById = new Map(authUsers.users.map((user) => [user.id, user]));
   const profilesById = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile]));
@@ -135,14 +144,15 @@ export async function loadManagementWorkspace(admin: SupabaseClient): Promise<Ma
       roles,
       emailConfirmed,
       hasSignedIn: Boolean(lastSignInAt),
+      suspended: isAccountSuspended(authUser?.banned_until),
       lastSignInAt,
       createdAt: account.created_at,
     };
   }).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
-  const companyStaff = staffResult.data ?? [];
+  const companyStaff = staffManagementReady ? staffResult.data ?? [] : [];
   const grantsByStaffId = new Map<string, number>();
-  for (const grant of accessGrantsResult.data ?? []) {
+  for (const grant of staffManagementReady ? accessGrantsResult.data ?? [] : []) {
     grantsByStaffId.set(grant.staff_user_id, (grantsByStaffId.get(grant.staff_user_id) ?? 0) + 1);
   }
   const staff: ManagedStaffMember[] = companyStaff.map((member) => {
@@ -169,7 +179,7 @@ export async function loadManagementWorkspace(admin: SupabaseClient): Promise<Ma
       .map(({ user_id }) => user_id),
   );
   const profileUserIds = new Set(accounts.map(({ id }) => id));
-  const validInvitations = (invitationsResult.data ?? []).filter(
+  const validInvitations = (staffManagementReady ? invitationsResult.data ?? [] : []).filter(
     (invitation) => Date.parse(invitation.expires_at) > now,
   );
 
@@ -178,6 +188,7 @@ export async function loadManagementWorkspace(admin: SupabaseClient): Promise<Ma
     data: {
       accounts,
       staff,
+      staffManagementReady,
       invitations: validInvitations.map((invitation) => ({
         id: invitation.id,
         email: invitation.email,
@@ -185,7 +196,7 @@ export async function loadManagementWorkspace(admin: SupabaseClient): Promise<Ma
         createdAt: invitation.created_at,
         expiresAt: invitation.expires_at,
       })),
-      profileAccess: (accessGrantsResult.data ?? []).map((grant) => ({
+      profileAccess: (staffManagementReady ? accessGrantsResult.data ?? [] : []).map((grant) => ({
         staffUserId: grant.staff_user_id,
         profileUserId: grant.profile_user_id,
         canViewContact: grant.can_view_contact,

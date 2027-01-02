@@ -1,16 +1,47 @@
-"use client";
-
-import dynamic from "next/dynamic";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeading } from "@/components/page-heading";
+import { ProjectViewer } from "@/components/project-viewer";
+import { PROJECT_MODELS } from "@/data/project-models";
 
-const DemoViewer = dynamic(() => import("@/components/demo-viewer").then(m => m.DemoViewer), { ssr:false, loading: () => <div className="h-[70vh] bg-[#aaa] p-10">Loading demonstration viewer…</div> });
+export default async function ExperiencePage() {
+  const t = await getTranslations("publicSite.viewer");
+  const locale = await getLocale();
+  if (PROJECT_MODELS.length === 0) throw new Error("The project viewer needs at least one model in its manifest.");
+  const models = PROJECT_MODELS.map((model) => ({ ...model, title: model.title[locale as "en" | "fr"] }));
 
-export default function ExperiencePage() {
   return (
     <>
-      <PageHeading eyebrow="Interactive 3D" title="Experience the demonstration villa." description="Demonstration model only. It is not a representation of a real project." />
-      <section className="mx-auto max-w-[1440px] px-5 py-10 lg:px-10"><DemoViewer /></section>
-      <section className="mx-auto max-w-[1440px] px-5 pb-20 lg:px-10"><h2 className="font-serif text-4xl">Controls</h2><p className="mt-4 text-[#77736d]">Use W, A, S, D or arrow keys to move and the mouse to look. On touch devices, use the floor controls and on-screen guidance; touch joystick support is implemented as a follow-up to device hardware testing.</p></section>
+      <PageHeading eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+      <ProjectViewer
+        models={models}
+        labels={{
+          conceptLabel: t("conceptLabel"),
+          projectLabel: t("projectLabel"),
+          loadAction: t("loadAction"),
+          loading: t("loading"),
+          unavailable: t("unavailable"),
+          exterior: t("exterior"),
+          interior: t("interior"),
+          floorLabel: t("floorLabel"),
+          floorOne: t("floorOne"),
+          floorTwo: t("floorTwo"),
+          rotateLeft: t("rotateLeft"),
+          rotateRight: t("rotateRight"),
+          tiltUp: t("tiltUp"),
+          tiltDown: t("tiltDown"),
+          zoomIn: t("zoomIn"),
+          zoomOut: t("zoomOut"),
+          resetView: t("resetView"),
+          startTour: t("startTour"),
+          stopTour: t("stopTour"),
+          tourStatus: t("tourStatus"),
+          controlsTitle: t("controlsTitle"),
+          controlsDescription: t("controlsDescription"),
+          stillNotice: t("stillNotice"),
+          stillDescription: t("stillDescription"),
+          modelError: t("modelError"),
+        }}
+      />
     </>
   );
 }

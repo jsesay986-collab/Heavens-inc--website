@@ -64,31 +64,39 @@ export default async function ManagementDashboard() {
         ))}
       </section>
 
-      <ManagementActions
-        canInviteManagers={access.isSuperAdmin}
-        accounts={accounts}
-        staff={staff}
-        profileAccess={profileAccess}
-      />
-
-      <section className="mt-8 rounded-2xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-xl font-semibold text-black">{t("invitationListTitle")}</h2>
-        {invitations.length === 0 ? (
-          <p className="mt-4 text-sm text-black/70">{t("noInvitations")}</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-black/10">
-            {invitations.map((invitation) => (
-              <li key={invitation.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
-                <div>
-                  <p className="break-words font-semibold text-black">{invitation.email}</p>
-                  <p className="mt-1 text-sm text-black/70">{roleLabel(invitation.role)}</p>
-                </div>
-                <p className="text-sm text-black/65">{t("expiresOn", { date: formatDate(invitation.expiresAt, locale, true) })}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {result.data.staffManagementReady ? (
+        <>
+          <ManagementActions
+            canInviteManagers={access.isSuperAdmin}
+            accounts={accounts}
+            staff={staff}
+            profileAccess={profileAccess}
+          />
+          <section className="mt-8 rounded-2xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-xl font-semibold text-black">{t("invitationListTitle")}</h2>
+            {invitations.length === 0 ? (
+              <p className="mt-4 text-sm text-black/70">{t("noInvitations")}</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-black/10">
+                {invitations.map((invitation) => (
+                  <li key={invitation.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+                    <div>
+                      <p className="break-words font-semibold text-black">{invitation.email}</p>
+                      <p className="mt-1 text-sm text-black/70">{roleLabel(invitation.role)}</p>
+                    </div>
+                    <p className="text-sm text-black/65">{t("expiresOn", { date: formatDate(invitation.expiresAt, locale, true) })}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      ) : (
+        <section role="status" className="mt-8 rounded-2xl border border-[#1EA0EB]/30 bg-white p-6">
+          <h2 className="text-xl font-semibold text-black">{t("staffToolsNotConfiguredTitle")}</h2>
+          <p className="mt-2 leading-7 text-black/70">{t("staffToolsNotConfiguredDescription")}</p>
+        </section>
+      )}
 
       <section className="mt-8 rounded-2xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">
         <h2 className="text-xl font-semibold text-black">{t("accountsTitle")}</h2>

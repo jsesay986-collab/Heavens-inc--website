@@ -20,7 +20,7 @@ export function Button({ variant = "primary", size = "md", className = "", child
   };
 
   return (
-    <button className={`inline-flex min-h-11 items-center justify-center rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1EA0EB] disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes[size]} ${className}`} {...props}>
+    <button className={`inline-flex min-h-11 items-center justify-center rounded-lg font-semibold transition-colors motion-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1EA0EB] disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes[size]} ${className}`} {...props}>
       {children}
     </button>
   );

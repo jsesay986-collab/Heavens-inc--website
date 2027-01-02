@@ -3,6 +3,7 @@ import "server-only";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAccountSuspended } from "@/lib/auth/account-status";
 
 export type CompanyAccessLevel = "manager" | "staff";
 
@@ -22,7 +23,7 @@ export async function getCompanyAccess(): Promise<CompanyAccessResult> {
     console.error("Could not verify company account access.", authError);
     return { status: "error", error: authError };
   }
-  if (!user) return { status: "unauthenticated" };
+  if (!user || isAccountSuspended(user.banned_until)) return { status: "unauthenticated" };
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

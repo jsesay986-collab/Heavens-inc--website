@@ -69,6 +69,9 @@ export default function LoginPage() {
         <Link href="/auth/reset" className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#1EA0EB] hover:underline">
           {t("forgotPassword")}
         </Link>
+        <Link href="/admin/setup" className="mt-1 inline-flex min-h-11 items-center font-semibold text-[#1EA0EB] hover:underline">
+          {t("adminSetupLink")}
+        </Link>
       </div>
     </section>
   );
